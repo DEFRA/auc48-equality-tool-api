@@ -39,28 +39,16 @@ export const databricksTest = {
       await session.close()
       return { rows }
     } catch (error) {
+      let details = `code=${error.code} message=${error.message}`
       if (error.response) {
         const body = await error.response.text().catch(() => '')
-        request.logger.error(
-          {
-            databricksResponse: JSON.stringify({
-              status: error.response.status,
-              headers: Object.fromEntries(error.response.headers),
-              body: body.slice(0, 500)
-            })
-          },
-          'Databricks error response details'
-        )
-      } else {
-        request.logger.error(
-          {
-            databricksErrorCode: error.code,
-            databricksErrorMessage: error.message
-          },
-          'Databricks error without response'
-        )
+        details = JSON.stringify({
+          status: error.response.status,
+          headers: Object.fromEntries(error.response.headers),
+          body: body.slice(0, 500)
+        })
       }
-      request.logger.error(error, 'Databricks test failed')
+      request.logger.error(error, `Databricks test failed: ${details}`)
       throw Boom.badGateway('Databricks query failed')
     } finally {
       await client.close()
