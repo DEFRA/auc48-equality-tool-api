@@ -43,11 +43,21 @@ export const databricksTest = {
         const body = await error.response.text().catch(() => '')
         request.logger.error(
           {
-            status: error.response.status,
-            headers: Object.fromEntries(error.response.headers),
-            body: body.slice(0, 500)
+            databricksResponse: JSON.stringify({
+              status: error.response.status,
+              headers: Object.fromEntries(error.response.headers),
+              body: body.slice(0, 500)
+            })
           },
-          'Databricks 403 response details'
+          'Databricks error response details'
+        )
+      } else {
+        request.logger.error(
+          {
+            databricksErrorCode: error.code,
+            databricksErrorMessage: error.message
+          },
+          'Databricks error without response'
         )
       }
       request.logger.error(error, 'Databricks test failed')
